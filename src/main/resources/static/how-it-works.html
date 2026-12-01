@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Как это работает · demo_hse</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="./">demo_hse</a>
+            <nav aria-label="Разделы">
+                <a href="./">Доска заметок</a>
+                <a href="how-it-works.html" aria-current="page">Как это работает</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="intro">
+            <h1>Как это работает</h1>
+            <p>Проследите путь одной заметки от формы в браузере до строки в базе данных.</p>
+        </div>
+
+        <ol class="flow" aria-label="Путь заметки">
+            <li class="panel">
+                <h2>Браузер</h2>
+                <p><code>app.js</code> считывает текст из формы и отправляет JSON запросом <code>POST /api/notes</code>.</p>
+            </li>
+            <li class="panel">
+                <h2>Java</h2>
+                <p><code>NoteController</code> проверяет текст, а <code>NoteRepository</code> передаёт SQL-запрос в базу через JDBC.</p>
+            </li>
+            <li class="panel">
+                <h2>PostgreSQL</h2>
+                <p>База сохраняет запись в таблицу <code>notes</code> и назначает ей идентификатор и время создания.</p>
+            </li>
+        </ol>
+
+        <section class="panel exercise" aria-labelledby="exercise-title">
+            <h2 id="exercise-title">Проверьте в браузере</h2>
+            <p>Откройте вкладку Network («Сеть») в инструментах разработчика. Сохраните заметку и проверьте ответ <code>201 Created</code>. Обновите страницу и найдите ту же запись в ответе <code>GET /api/notes</code>.</p>
+            <a class="text-link" href="./">Перейти к доске заметок</a>
+        </section>
+    </main>
+</body>
+</html>

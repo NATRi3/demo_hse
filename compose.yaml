@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/demo_hse
+      DB_USER: demo
+      DB_PASSWORD: ${DEMO_DB_PASSWORD:-demo-local-only}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: demo_hse
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-demo-local-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "demo_hse"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

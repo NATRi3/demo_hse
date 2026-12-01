@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Доска заметок · demo_hse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="./">demo_hse</a>
+            <nav aria-label="Разделы">
+                <a href="./" aria-current="page">Доска заметок</a>
+                <a href="how-it-works.html">Как это работает</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="intro">
+            <h1>Доска заметок</h1>
+            <p>Напишите заметку, отправьте её и обновите страницу. Запись останется в PostgreSQL.</p>
+        </div>
+
+        <div class="board">
+            <section class="panel" aria-labelledby="form-title">
+                <h2 id="form-title">Новая заметка</h2>
+                <form id="note-form">
+                    <label for="note-text">Текст заметки</label>
+                    <textarea id="note-text" name="text" rows="4" maxlength="240" required
+                              aria-describedby="note-hint" placeholder="Проверяю свой первый деплой"></textarea>
+                    <p class="hint" id="note-hint">До 240 символов. Заметку увидят все, у кого есть ссылка.</p>
+                    <button id="submit-note" type="submit" disabled>Сохранить</button>
+                    <p class="status" id="form-status" role="status"></p>
+                </form>
+                <noscript><p>Для отправки и загрузки заметок включите JavaScript.</p></noscript>
+            </section>
+
+            <section class="panel" aria-labelledby="list-title">
+                <h2 id="list-title">Последние заметки</h2>
+                <p class="status list-status" id="list-status" role="status">Загрузка…</p>
+                <ul class="notes" id="note-list"></ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
