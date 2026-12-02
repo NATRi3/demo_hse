@@ -5,9 +5,11 @@ services:
       db:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:postgresql://db:5432/demo_hse
-      DB_USER: demo
-      DB_PASSWORD: ${DEMO_DB_PASSWORD:-demo-local-only}
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: demo_hse
+      PGUSER: demo
+      PGPASSWORD: ${DEMO_DB_PASSWORD:-demo-local-only}
     ports:
       - "127.0.0.1:8080:8080"
 

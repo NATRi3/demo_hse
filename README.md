@@ -2,9 +2,11 @@
 
 Учебный проект для демонстрации деплоя Java-приложения из GitHub в Dokploy. На доске можно добавить заметку и увидеть её после обновления страницы. Приложение использует Java 21, Spring Boot, JDBC, PostgreSQL и обычные HTML, CSS и JavaScript.
 
+[Открыть демо на учебном стенде](https://hse-sber.ru/hse-java-demo/)
+
 ## Запуск локально
 
-Из корня репозитория запустите в Docker Compose:
+Из корня репозитория запустите Docker Compose. Для своего локального пароля скопируйте `.env.example` в `.env` и поменяйте `DEMO_DB_PASSWORD`. При повторном запуске с существующим томом используйте пароль, с которым создавали эту базу.
 
 ```bash
 docker compose up --build -d
@@ -20,23 +22,25 @@ docker compose up --build -d
 
 Dockerfile в репозитории запускает `mvn` из образа Maven. Если для сборки выбран образ только с JDK, можно скопировать `mvnw` и `.mvn/` в образ и запускать `./mvnw -B -ntp package`.
 
-## Деплой в Dokploy
+## Деплой на учебном стенде HSE
 
-1. Создайте PostgreSQL в том же проекте и на том же сервере, где будет приложение. В настройках базы задайте имя `demo_hse`, пользователя и пароль. Запустите базу и выпишите значения **Internal Host**, **Internal Port**, имя базы, пользователя и пароль. Приложение подключается по внутренней сети, поэтому внешний порт базы оставьте закрытым. [Подключение в Dokploy](https://docs.dokploy.com/docs/core/databases/connection)
-2. Создайте **Application** с провайдером **GitHub**. Выберите `NATRi3/demo_hse` и ветку `main`. Укажите **Build Path** `/`. Для доступа к приватному репозиторию добавьте его в список репозиториев, доступных GitHub App вашей установки Dokploy. [Подключение GitHub](https://docs.dokploy.com/docs/core/github)
-3. Выберите **Build Type** → **Dockerfile**. Укажите **Dockerfile Path** `Dockerfile` и **Docker Context Path** `.`. Поле **Docker Build Stage** оставьте пустым. [Типы сборки в Dokploy](https://docs.dokploy.com/docs/core/applications/build-type)
-4. В разделе **Environment** приложения укажите параметры ниже. Используйте значения базы из первого шага. Сохраните изменения.
+1. Примите приглашение в Dokploy и дождитесь появления проекта с приложением **Java**. Стенд выделяет проекту базу PostgreSQL и добавляет переменные `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` и `PGPASSWORD`. Оставьте их в **Environment Settings**. Приложение использует их при запуске.
+2. Откройте **Java → Environment → Environment Settings** и добавьте название для панели и свободный путь будущего сайта. Подставьте свой путь в примере.
 
    ```dotenv
-   DB_URL=jdbc:postgresql://INTERNAL_HOST:5432/demo_hse
-   DB_USER=POSTGRES_USER
-   DB_PASSWORD=POSTGRES_PASSWORD
+   HSE_PROJECT_NAME=My Notes Demo
+   HSE_PROJECT_PATH=notes-student
    ```
 
-   Замените `INTERNAL_HOST`, `POSTGRES_USER` и `POSTGRES_PASSWORD`. Если **Internal Port** или имя базы отличаются от примера, подставьте их в `DB_URL`. Храните пароль в настройках Dokploy.
+3. Для репозитория, уже подключённого через **GitHub** в **General → Provider**, используются сохранённые репозиторий и ветка. Для своего открытого репозитория добавьте `HSE_REPOSITORY` с HTTPS-ссылкой и `HSE_BRANCH` с именем ветки. Для приватного репозитория требуется настроенный GitHub App с доступом к нему. [Подключение GitHub в Dokploy](https://docs.dokploy.com/docs/core/github)
+4. Нажмите **Save**, дождитесь статуса **Java · можно деплоить** и нажмите **Deploy**. Когда приложение начнёт отвечать, стенд опубликует адрес. Для примера выше это `https://hse-sber.ru/notes-student/`. При открытии после простоя дайте приложению время запуститься.
+5. Чтобы изменить название в панели, замените `HSE_PROJECT_NAME` и сохраните. Сайт останется по тому же адресу. Для новой версии сделайте `git push` и нажмите **Deploy**.
 
-5. Нажмите **Deploy**. В разделе **Domains** задайте домен с путём `/` и **Container Port** `8080`. Откройте полученную ссылку, добавьте тестовую заметку и обновите страницу. [Домены в Dokploy](https://docs.dokploy.com/docs/core/domains)
-6. После показа нажмите **Stop** у приложения, если оно пока не нужно.
+[Инструкция для студентов](https://hse-sber.ru/guide-student/) · [Подготовка Java-проекта](https://hse-sber.ru/guide-prepare/)
+
+### Настройки БД для другого стенда
+
+Подготовьте PostgreSQL во внутренней сети приложения и задайте те же переменные `PG*` в окружении. Для установок с прежней схемой приложение также принимает `DB_URL`, `DB_USER` и `DB_PASSWORD`. Если используете `DB_URL`, он должен начинаться с `jdbc:postgresql://`. Пароль задавайте в настройках окружения.
 
 ## Где смотреть код
 
@@ -52,6 +56,7 @@ Dockerfile в репозитории запускает `mvn` из образа 
 | `src/main/resources/schema.sql` | Создание таблицы при старте приложения |
 | `Dockerfile` | Сборка JAR командой `mvn` из Maven-образа и запуск на Java 21 |
 | `compose.yaml` | Локальный запуск приложения и PostgreSQL |
+| `.env.example` | Пример настройки пароля для локальной базы |
 
 `GET /api/notes` возвращает до 20 последних записей. `POST /api/notes` принимает JSON вида `{"text":"Мой первый деплой"}` и отвечает `201 Created` с сохранённой записью. Приложение запускает `schema.sql` при каждом старте. `CREATE TABLE IF NOT EXISTS` создаёт таблицу при первом запуске и сохраняет существующие данные при повторном.
 
